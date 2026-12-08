@@ -55,31 +55,30 @@ This project is an unofficial desktop client independently maintained by an indi
 
 ## Download & Install
 
-**Current Release: v8.6** (internal `8.6.0`, desktop build `8.6.1`).
+**Current Release: v8.9** (internal `8.9.0`, desktop build `8.9.1`).
 
-Highlights in v8.6:
+Highlights in v8.9:
 
-- Added **Traditional Chinese (Taiwan)** locale and macOS localized app name support (#225, thanks to [@tenyi](https://github.com/tenyi)).
-- Fixed black screen on auto-play next, repeated transcoding on macOS, and Anime4K WebGPU resource cleanup on episode switch (#224, #226, thanks to [@GreenLv](https://github.com/GreenLv)).
-- Fixed stealth mini-window disappearing and becoming unrecoverable on Linux Wayland sessions (#223, thanks to [@SunMoonStar2000](https://github.com/SunMoonStar2000)).
-- Fixed broken poster thumbnails in detail modals and watch history.
-- Unified four-platform builds via GitHub Actions.
+- Added **batch import & export for custom play sources** (#229): import via local `.json` / `.txt` / `.csv` files, public subscription list URLs, or pasted lists (supporting standard JSON, `api_site` / `sites` collections, and line-based text), with an inline preview panel for selection, normalized-URL deduplication (preserving existing source UUIDs), non-CMS plugin filtering, SSRF/1 MB stream guards, and JSON backup export.
+- Added **automatic MacCMS V10 XML compatibility** (linear-time parser with XXE/ReDoS protection) alongside JSON, and expanded direct media support to **MP4 / M3U8 / WebM / FLV / TS / MKV / MOV** with automatic local FFmpeg remux/transcode to standard MP4.
+- Includes v8.8's **macOS unsigned in-app self-replace updater** (users already on v8.8 can upgrade directly in-app).
+- Unified four-platform builds via GitHub Actions (unsigned/unnotarized macOS arm64 & x64, Windows x64, Linux x64 AppImage).
 
-| Platform | v8.6 Assets | Notes |
+| Platform | v8.9 Assets | Notes |
 |---|---|---|
-| **Apple Silicon Mac** (M1–M4, macOS 13+) | [DMG](https://github.com/jackotom/hongguo-drama/releases/download/v8.6/Hongguo-8.6-mac-arm64.dmg) · [ZIP](https://github.com/jackotom/hongguo-drama/releases/download/v8.6/hongguo-downloader-8.6-mac-arm64.zip) | Cloud build (unsigned/unnotarized); see First Launch below |
-| **Intel Mac** (x64, macOS 13+) | [DMG](https://github.com/jackotom/hongguo-drama/releases/download/v8.6/Hongguo-8.6-mac-x64.dmg) · [ZIP](https://github.com/jackotom/hongguo-drama/releases/download/v8.6/hongguo-downloader-8.6-mac-x64.zip) | Cloud build (unsigned/unnotarized); see First Launch below |
-| **Windows x64** | [Installer](https://github.com/jackotom/hongguo-drama/releases/download/v8.6/hongguo-downloader-8.6-win-x64-setup.exe) · [Portable EXE](https://github.com/jackotom/hongguo-drama/releases/download/v8.6/hongguo-downloader-8.6-win-x64.exe) · [Portable ZIP](https://github.com/jackotom/hongguo-drama/releases/download/v8.6/hongguo-downloader-8.6-win-x64.zip) | Cloud build; unsigned EXE |
-| **Linux x64** | [AppImage](https://github.com/jackotom/hongguo-drama/releases/download/v8.6/hongguo-downloader-8.6-linux-x64.AppImage) | Cloud build; mark executable before running |
+| **Apple Silicon Mac** (M1–M4, macOS 13+) | [DMG](https://github.com/jackotom/hongguo-drama/releases/download/v8.9/Hongguo-8.9-mac-arm64.dmg) · [ZIP](https://github.com/jackotom/hongguo-drama/releases/download/v8.9/hongguo-downloader-8.9-mac-arm64.zip) | Cloud build (unsigned/unnotarized); see First Launch below |
+| **Intel Mac** (x64, macOS 13+) | [DMG](https://github.com/jackotom/hongguo-drama/releases/download/v8.9/Hongguo-8.9-mac-x64.dmg) · [ZIP](https://github.com/jackotom/hongguo-drama/releases/download/v8.9/hongguo-downloader-8.9-mac-x64.zip) | Cloud build (unsigned/unnotarized); see First Launch below |
+| **Windows x64** | [Installer](https://github.com/jackotom/hongguo-drama/releases/download/v8.9/hongguo-downloader-8.9-win-x64-setup.exe) · [Portable EXE](https://github.com/jackotom/hongguo-drama/releases/download/v8.9/hongguo-downloader-8.9-win-x64.exe) · [Portable ZIP](https://github.com/jackotom/hongguo-drama/releases/download/v8.9/hongguo-downloader-8.9-win-x64.zip) | Cloud build; unsigned EXE |
+| **Linux x64** | [AppImage](https://github.com/jackotom/hongguo-drama/releases/download/v8.9/hongguo-downloader-8.9-linux-x64.AppImage) | Cloud build; mark executable before running |
 
-[v8.6 Release Page](https://github.com/jackotom/hongguo-drama/releases/tag/v8.6) · [SHA256](https://github.com/jackotom/hongguo-drama/releases/download/v8.6/SHA256SUMS.txt) · [Exact Source](https://github.com/jackotom/hongguo-drama/releases/download/v8.6/hongguo-drama-8.6-source.zip).
+[v8.9 Release Page](https://github.com/jackotom/hongguo-drama/releases/tag/v8.9) · [SHA256](https://github.com/jackotom/hongguo-drama/releases/download/v8.9/SHA256SUMS.txt) · [Exact Source](https://github.com/jackotom/hongguo-drama/releases/download/v8.9/hongguo-drama-8.9-source.zip).
 
 > **Android Phone APK / Android TV:** Please download from [N3urda/hongguoTV](https://github.com/N3urda/hongguoTV) (independently maintained).
 
 ### First Launch Tips
 
 > [!WARNING]
-> **macOS (v8.6 is unsigned / unnotarized)**
+> **macOS (v8.9 is unsigned / unnotarized)**
 >
 > macOS may report that the app is "damaged" or from an "unidentified developer" on first launch:
 > 1. Open the `.dmg` and drag the app into **Applications**.
@@ -92,7 +91,7 @@ Highlights in v8.6:
 | Platform | First Launch |
 |---|---|
 | **Windows** | If Microsoft Defender SmartScreen warns on the unsigned EXE, click **More info → Run anyway**. |
-| **Linux** | Make the AppImage executable and run it: `chmod +x hongguo-downloader-8.6-linux-x64.AppImage && ./hongguo-downloader-8.6-linux-x64.AppImage` |
+| **Linux** | Make the AppImage executable and run it: `chmod +x hongguo-downloader-8.9-linux-x64.AppImage && ./hongguo-downloader-8.9-linux-x64.AppImage` |
 
 ## Quick Start
 
@@ -146,3 +145,4 @@ For platform packaging, FFmpeg/x264 GPLv3 corresponding source packages, and rel
 ## License & Acknowledgments
 
 Licensed under **[GPL-3.0](LICENSE)**. See [NOTICE](NOTICE), [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), and [CONTRIBUTORS.md](CONTRIBUTORS.md) for upstream attributions and contributor credits.
+
