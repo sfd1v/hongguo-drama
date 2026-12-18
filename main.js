@@ -2256,7 +2256,7 @@ ipcMain.handle('find-series-sequels', async (_event, seriesId, options = {}) => 
   const entry = seriesRegistry.find(item => String(item.series_id) === String(seriesId));
   if (!entry) return { success: false, results: [], error: '未找到该剧档案，请先打开剧集详情。' };
   const deadline = Date.now() + 22000;
-  const direction = options?.direction === 'prev' ? 'prev' : 'next';
+  const direction = options?.direction === 'prev' ? 'prev' : options?.direction === 'all' ? 'all' : 'next';
   return seriesSearch.findSeriesSequels(entry, seriesRegistry.filter(item => !item.forgotten),
     (kw, call) => searchAtSource(kw, { source: watchHistory.sourceOf(String(entry.series_id)), deadline, ...(call || {}) }),
     { localOnly: options?.localOnly === true, direction, deadline });
@@ -2313,20 +2313,41 @@ ipcMain.handle('remove-series', async (event, seriesId) => {
   return { success: true };
 });
 
-/** 保留播放与文件索引，仅从可恢复的列表中永久移除。 */
+/** 保留播放与文件索引，仅从可恢复的列表中永久移除，并清空冗余分集载荷释放本地记录体积。 */
 ipcMain.handle('forget-series', async (_event, seriesId, options = {}) => {
   try {
     const sid = String(seriesId);
     if (!seriesRegistry.some(entry => String(entry.series_id) === sid)) return { success: false, error: '未找到该剧' };
     if (options.clearCache === true) await clearSeriesPlaybackCache(sid);
-    const next = seriesRegistry.map(entry => String(entry.series_id) === sid ? { ...entry, dismissed: true, forgotten: true } : entry);
+    const next = seriesRegistry.map(entry => String(entry.series_id) === sid
+      ? { ...entry, episodes: [], dismissed: true, forgotten: true }
+      : entry);
     store.saveSeries(next);
     seriesRegistry = next;
     return { success: true };
   } catch (error) { return { success: false, error: error.message }; }
 });
 
-/** 批量移除没有下载过任何一集的短剧（清理浏览时留下的空档案） */
+/** 批量永久移除全部当前剧库记录（不删除本地已下载视频文件）。 */
+ipcMain.handle('forget-all-series', async (_event, options = {}) => {
+  try {
+    const activeEntries = seriesRegistry.filter(entry => !entry.dismissed && !entry.forgotten);
+    if (!activeEntries.length) return { success: true, count: 0 };
+    if (options.clearCache === true) {
+      for (const entry of activeEntries) {
+        await clearSeriesPlaybackCache(String(entry.series_id)).catch(() => {});
+      }
+    }
+    const next = seriesRegistry.map(entry => (!entry.dismissed && !entry.forgotten)
+      ? { ...entry, episodes: [], dismissed: true, forgotten: true }
+      : entry);
+    store.saveSeries(next);
+    seriesRegistry = next;
+    return { success: true, count: activeEntries.length };
+  } catch (error) { return { success: false, error: error.message }; }
+});
+
+/** 批量移除没有下载过任何一集的短剧（清理浏览时留下的空档案并释放冗余分集载荷） */
 ipcMain.handle('purge-empty-series', async () => {
   let removed = 0;
   for (const s of seriesRegistry) {
@@ -2337,6 +2358,7 @@ ipcMain.handle('purge-empty-series', async () => {
     });
     if (!hasDiskFile && !files.scanFailed) {
       s.dismissed = true;
+      if (Array.isArray(s.episodes) && s.episodes.length > 0) s.episodes = [];
       removed++;
     }
   }
@@ -3554,7 +3576,23 @@ ipcMain.handle('warm-series-progress', async (_event, seriesId) => {
 
 ipcMain.handle('get-series-episodes', async (event, seriesId) => {
   try {
-    const data = await seriesEpisodesData(String(seriesId));
+    const sid = String(seriesId);
+    let data = await seriesEpisodesData(sid);
+    if ((!Array.isArray(data?.episodes) || data.episodes.length === 0)
+      && typeof hongguo?.fetchEpisodeList === 'function') {
+      const entry = seriesRegistry.find(item => String(item.series_id) === sid);
+      if (entry && (!Array.isArray(entry.episodes) || entry.episodes.length === 0)) {
+        try {
+          const refreshed = await hongguo.fetchEpisodeList(sid);
+          if (refreshed && Array.isArray(refreshed.episodes) && refreshed.episodes.length > 0) {
+            upsertSeriesRegistry({ ...refreshed, series_id: refreshed.series_id || sid });
+            data = await seriesEpisodesData(sid);
+          }
+        } catch (refreshError) {
+          console.warn('[Player] 补拉已清理分集失败:', refreshError.message);
+        }
+      }
+    }
     return { success: true, data };
   } catch (error) {
     console.error('[Player] 读取分集失败:', error.message);
@@ -5481,6 +5519,7 @@ accountController = createAccountController({
   safeMessage: accountSafeMessage,
   hongguo,
   getSeriesRegistry: () => seriesRegistry,
+  getPlayback: () => store.getPlayback(),
   upsertSeriesRegistry,
   saveSeriesRegistry,
   navigateToPlayer,
@@ -6561,6 +6600,7 @@ function applyInterfaceLanguage(language) {
   const label = (zhCN, en, zhTW = zhCN) => language === 'en' ? en : language === 'zh-TW' ? zhTW : zhCN;
   const appName = label(APP_TITLE, IS_PREVIEW ? 'Hongguo Drama Preview' : 'Hongguo Drama', IS_PREVIEW ? '紅果短劇預覽版' : '紅果短劇');
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setTitle?.(appName);
+  if (typeof desktopUx !== 'undefined') desktopUx?.setInterfaceLanguage?.(language);
   if (process.platform !== 'darwin') return;
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     { label: appName, submenu: [
@@ -6683,6 +6723,7 @@ const desktopUx = createDesktopUxController({
     return state?.enabled ? state.accelerator : '';
   },
   getWindowLayout: () => windowLayout,
+  getAppTitle: (lang) => (lang === 'en' ? (IS_PREVIEW ? 'Hongguo Drama Preview' : 'Hongguo Drama') : lang === 'zh-TW' ? (IS_PREVIEW ? '紅果短劇預覽版' : '紅果短劇') : APP_TITLE),
   onPortraitFitApply: ({ previousBounds, previousLayout, bounds }) => {
     const win = mainWindow;
     if (!win || win.isDestroyed()) return;
