@@ -1989,7 +1989,7 @@
   "统一 H.264（推荐，支持全集无损合并与广泛兼容）": "Unified H.264 (Recommended — enables lossless merge & broad compatibility)",
   "统一 HEVC（H.265，体积更小，支持全集无损合并）": "Unified HEVC (H.265 — smaller size, enables lossless merge)",
   "自动（保持片源原编码，不额外转码）": "Auto (Keep original source codec without transcoding)",
-  "默认统一为 H.264：优先直下目标编码片源，仅当个别分集编码不一致时自动本地补转，避免同剧混杂 H.264 与 HEVC 导致无法无损合并。": "Unified H.264 by default: prefers direct streams in the target codec and only transcodes mismatched episodes locally so all episodes share one codec for lossless merging.",
+  "默认统一为 H.264：优先直下目标编码片源，仅当个别分集编码不一致时自动本地补转，避免同剧混杂 H.264 与 HEVC 导致无法无损合并。Windows/Linux 内置组件默认仅含 H.264 编码器，如选「统一 HEVC」遇非 HEVC 片源需切换为统一 H.264 或关闭编码统一。": "Unified H.264 by default: prefers direct streams in the target codec and only transcodes mismatched episodes locally so all episodes share one codec for lossless merging. Built-in Windows/Linux FFmpeg only bundles H.264 encoders, so switch to Unified H.264 or turn off codec unification if non-HEVC episodes are encountered under Unified HEVC.",
   "下载编码设置无效，请选择统一 H.264、统一 HEVC 或自动": "Invalid download codec setting; choose Unified H.264, Unified HEVC, or Auto",
   "最大并发编码数": "Max Concurrent Encodes",
   " 个同时编码": " concurrent encodes",
@@ -2013,5 +2013,14 @@
   "分": " pts",
   "人评": " ratings",
   "正在加载剧评…": "Loading reviews...",
-  "暂无可显示的公开剧评": "No public reviews available"
+  "暂无可显示的公开剧评": "No public reviews available",
+  "管理记录": "Manage History",
+  "完成管理": "Done",
+  "全选当前": "Select All",
+  "正在删除…": "Deleting...",
+  "删除云端观看记录失败，请重试": "Failed to delete cloud watch history. Please try again.",
+  "请选择要删除的云端观看记录": "Please select cloud watch history records to delete.",
+  "部分或全部云端观看记录未确认删除，请刷新后重试": "Deletion of some or all cloud watch history records could not be confirmed. Refresh and try again.",
+  "删除云端观看记录结果未确认，请刷新后重试": "Could not confirm cloud watch history deletion. Refresh and try again.",
+  "删除云端观看记录后无法核对结果，请刷新重试": "Unable to verify cloud watch history after deletion. Refresh and try again."
 }
