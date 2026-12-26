@@ -1,4 +1,4 @@
-import { t, useLanguage } from '../i18n';
+import { t, translateMetric, useLanguage } from '../i18n';
 import React, { useState, useRef, useEffect } from 'react';
 import './HongguoDownload.css';
 import { Search, Film, RefreshCw, ExternalLink } from './icons';
@@ -385,7 +385,11 @@ function SearchPanel({ onSelectSeries, onViewSeries, onSwitchToInput, active = t
       if (additions.length) {
         setResults(prev => {
           const map = new Map((prev || []).map(item => [`${item.source}:${item.series_id}`, item]));
-          for (const item of additions) map.set(`${item.source}:${item.series_id}`, item);
+          for (const item of additions) {
+            const key = `${item.source}:${item.series_id}`;
+            const existing = map.get(key);
+            map.set(key, existing ? { ...item, ...existing } : item);
+          }
           return rankSearchResults([...map.values()], kw);
         });
       }
@@ -540,8 +544,8 @@ function SearchPanel({ onSelectSeries, onViewSeries, onSwitchToInput, active = t
                   <div className="search-card-title">{item.series_title}</div>
                   {(ratingText || heatText) && (
                     <div className="search-card-metrics">
-                      {ratingText && <span className="badge-rating" title={t("评分")}>★ {ratingText}</span>}
-                      {heatText && <span className="badge-heat" title={t("热度")}>{heatText}</span>}
+                      {ratingText && <span className="badge-rating" title={t("评分")}>★ {translateMetric(ratingText)}</span>}
+                      {heatText && <span className="badge-heat" title={t("热度")}>{translateMetric(heatText)}</span>}
                     </div>
                   )}
                   <div className="search-card-sub">
@@ -549,7 +553,7 @@ function SearchPanel({ onSelectSeries, onViewSeries, onSwitchToInput, active = t
                       <>
                         <RefreshCw size={13} className="spin" />{t(" 正在拉取分集…")}</>
                     ) : (
-                      <><span className="badge">{mediaSourceLabel(item.source, mediaSources)}</span>{item.new_release && <span className="badge-new">{t(item.released_today ? '今日上新' : 'App 新剧')}</span>}{t(item.fuzzy ? '补搜结果 · 查看剧集' : item.relevance === 2 ? '剧情相关 · 查看剧集' : item.relevance > 2 ? '其他结果 · 查看剧集' : '查看剧集')}</>
+                      <><span className="badge">{t(mediaSourceLabel(item.source, mediaSources))}</span>{item.new_release && <span className="badge-new">{t(item.released_today ? '今日上新' : 'App 新剧')}</span>}{t(item.fuzzy ? '补搜结果 · 查看剧集' : item.relevance === 2 ? '剧情相关 · 查看剧集' : item.relevance > 2 ? '其他结果 · 查看剧集' : '查看剧集')}</>
                     )}
                   </div>
                 </div>
